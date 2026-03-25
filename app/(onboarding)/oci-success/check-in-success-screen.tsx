@@ -68,7 +68,7 @@ export function CheckInSuccessScreen() {
         opacity: 1,
         scale: 1,
         duration: 1.5,
-        stagger: [0, 0.3, 0.3],
+        stagger: { each: 0.3 },
         ease: "power2.out",
       }
     );
