@@ -1,44 +1,50 @@
 "use client";
 
 import gsap from "gsap";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, PencilLineIcon } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 
-const DISPLAY_DURATION = 4;
-const EXIT_DURATION = 0.8;
+const CHECKLIST_ITEMS = [
+  { label: "Guest info", subtitle: "Verify phone and contact details" },
+  { label: "ID Verification", subtitle: "Upload your ID" },
+  { label: "Billing Address", subtitle: "Confirm your address" },
+  { label: "Signature", subtitle: "Enter your signature" },
+];
 
 export function HomeScreen() {
   const router = useRouter();
   const pageRef = useRef<HTMLDivElement>(null);
+  const isTransitioningRef = useRef(false);
 
-  useEffect(() => {
+  const handleGoToNextGuest = useCallback(() => {
+    if (isTransitioningRef.current) return;
+    isTransitioningRef.current = true;
+
     const page = pageRef.current;
-    if (!page) return;
+    if (!page) {
+      router.push("/oci-success");
+      return;
+    }
 
-    const timer = setTimeout(() => {
-      gsap.to(page, {
-        filter: "blur(20px)",
-        opacity: 0,
-        scale: 0.98,
-        duration: EXIT_DURATION,
-        ease: "power2.in",
-        onComplete: () => router.push("/oci-success"),
-      });
-    }, DISPLAY_DURATION * 1000);
-
-    return () => clearTimeout(timer);
+    gsap.to(page, {
+      filter: "blur(20px)",
+      opacity: 0,
+      scale: 0.98,
+      duration: 0.8,
+      ease: "power2.in",
+      onComplete: () => router.push("/oci-success"),
+    });
   }, [router]);
 
   return (
     <div ref={pageRef} className="min-h-screen flex flex-col">
-      {/* Two-column layout */}
       <div className="flex flex-col lg:flex-row flex-1 min-h-screen">
-        {/* Left column: hotel room image with overlay and booking details */}
+        {/* Left column: hotel room image with booking details */}
         <div className="relative w-full lg:w-1/2 min-h-[50vh] lg:min-h-screen">
           <Image
-            src="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=1200&q=80"
+            src="/hotel-room.png"
             alt="Hotel room"
             fill
             className="object-cover"
@@ -47,33 +53,76 @@ export function HomeScreen() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
           <div className="absolute inset-0 flex flex-col justify-end p-8 md:p-10 lg:p-12">
-            <p className="text-white/90 text-sm mb-2">Tue, Dec 10 → Wed, Dec 11</p>
-            <h1 className="text-white text-[32px] md:text-[48px] font-bold tracking-tight mb-4" style={{ color: "#F08C9D" }}>
+            <p className="text-white/90 text-sm mb-2 flex items-center gap-2">
+              Tue, Dec 10 <span className="inline-block">→</span> Wed, Dec 11
+            </p>
+            <h1
+              className="text-[32px] md:text-[48px] font-bold tracking-tight mb-4"
+              style={{ color: "#F08C9D" }}
+            >
               Sketch
             </h1>
-            <p className="text-white/90 text-[15px] mb-1">Grünberger Str. 54, Berlin</p>
-            <p className="text-white/90 text-[15px] mb-1">Room Type: Family Suite</p>
-            <p className="text-white/90 text-[15px] mb-1">Main Guest: Logan Sargent</p>
-            <p className="text-white/90 text-[15px]">Reservation ID: DUTCQOVZ-1</p>
+            <p className="text-white/90 text-[15px] font-medium mb-0.5">
+              Grunberger Str. 54, Berlin
+            </p>
+            <p className="text-white/90 text-[15px] mb-3">
+              Room Type: Intimate Studio
+            </p>
+            <p className="text-white/90 text-[15px] mb-0.5">
+              Main Guest: Hello Hyona
+            </p>
+            <p className="text-white/90 text-[15px]">
+              Reservation ID: BLOMLGEJ-1
+            </p>
           </div>
         </div>
 
-        {/* Right column: success message */}
-        <div className="w-full lg:w-1/2 flex flex-col items-center justify-center bg-white p-8 md:p-12">
-          <div className="flex flex-col items-center gap-6 text-center max-w-md">
-            <div
-              className="relative flex h-20 w-20 items-center justify-center rounded-full border-2 border-black"
-              style={{ backgroundColor: "#F08C9D" }}
-            >
-              <CheckIcon className="h-10 w-10 text-black" strokeWidth={3} />
-              <span className="absolute -top-1 -right-1 text-black text-lg">*</span>
-            </div>
-            <h2 className="text-[24px] md:text-[28px] font-bold text-black leading-tight">
-              Your check-in was successful!
+        {/* Right column: self check-in panel */}
+        <div
+          className="w-full lg:w-1/2 flex flex-col items-center justify-center p-8 md:p-12"
+          style={{ backgroundColor: "#F9D1D8" }}
+        >
+          <div className="flex flex-col items-center w-full max-w-md">
+            <h2 className="text-[24px] md:text-[28px] font-bold text-black mb-1">
+              Self Check-in (EN)
             </h2>
-            <p className="text-[15px] text-black/85 leading-relaxed">
-              Remember: Your access key will be available on the day of arrival.
+            <p className="text-[14px] text-black/70 mb-6">
+              before arrival at Sketch
             </p>
+
+            {/* Checklist */}
+            <div className="flex flex-col gap-3 w-full mb-8">
+              {CHECKLIST_ITEMS.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-between rounded-xl bg-white px-5 py-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-green-500">
+                      <CheckIcon className="h-4 w-4 text-white" strokeWidth={3} />
+                    </div>
+                    <div>
+                      <p className="text-[12px] text-black/60 leading-tight">
+                        {item.subtitle}
+                      </p>
+                      <p className="text-[16px] font-semibold text-black leading-tight">
+                        {item.label}
+                      </p>
+                    </div>
+                  </div>
+                  <PencilLineIcon className="h-5 w-5 text-black/40" />
+                </div>
+              ))}
+            </div>
+
+            {/* Go to Next Guest button */}
+            <button
+              type="button"
+              onClick={handleGoToNextGuest}
+              className="w-full rounded-xl bg-black py-4 text-[16px] font-semibold text-white transition hover:bg-black/90 active:scale-[0.98]"
+            >
+              Complete check-in
+            </button>
           </div>
         </div>
       </div>
